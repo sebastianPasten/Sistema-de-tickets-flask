@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Tickets</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<p>Usuario: {{ session['usuario'] }}</p>
+<a href="/logout" class="btn eliminar">Cerrar sesión</a>
+<body>
+
+<div class="navbar">
+    <h2>🎫 Municipalidad de Quilpué</h2>
+</div>
+
+<div class="container">
+
+    <!-- FORMULARIO -->
+    <div class="card form-card">
+        <h3>Crear Ticket</h3>
+
+        <form action="{{ url_for('crear_ticket') }}" method="post">
+            <input type="text" name="rut" placeholder="RUT" required>
+
+            <select name="tipo" required>
+                <option value="">Tipo de problema</option>
+                <option value="Computador">Computador</option>
+                <option value="Impresora">Impresora</option>
+                <option value="Otro">Otro</option>
+            </select>
+
+            <textarea name="descripcion" placeholder="Describe el problema..." required></textarea>
+
+            <button type="submit">➕ Crear Ticket</button>
+        </form>
+    </div>
+
+    <!-- TABLA -->
+    <div class="card">
+        <h3>Lista de Tickets</h3>
+ <div style="margin-bottom: 15px;">
+    <a href="/" class="btn">📋 Todos</a>
+<a href="/?estado=pendiente" class="btn resolver">⏳ Pendientes</a>
+</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>RUT</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for t in tickets %}
+                <tr>
+                    <td>{{ t[0] }}</td>
+                    <td>{{ t[1] }}</td>
+                    <td>{{ t[3] }}</td>
+                    <td>{{ t[2] }}</td>
+
+                    <td>
+                        {% if t[5] == 'Pendiente' %}
+                            <span class="estado pendiente">Pendiente</span>
+                        {% else %}
+                            <span class="estado resuelto">Resuelto</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ t[4] }}</td>
+
+                    <td>
+                        {% if t[5] == 'Pendiente' %}
+                            <a href="{{ url_for('resolver_ticket', id=t[0]) }}"
+                               class="btn resolver">✔</a>
+                        {% endif %}
+
+                        <a href="{{ url_for('eliminar_ticket', id=t[0]) }}"
+                           class="btn eliminar"
+                           onclick="return confirm('¿Eliminar este ticket?')">🗑</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
