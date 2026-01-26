@@ -7,22 +7,29 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<p>Usuario: {{ session['usuario'] }}</p>
-<a href="/logout" class="btn eliminar">Cerrar sesión</a>
 <body>
 
 <div class="navbar">
     <h2>🎫 Municipalidad de Quilpué</h2>
+
+    <div style="float:right;">
+        <span>👤 {{ usuario }} ({{ rol }})</span>
+        <a href="{{ url_for('logout') }}" class="btn eliminar">Cerrar sesión</a>
+    </div>
 </div>
 
 <div class="container">
 
-    <!-- FORMULARIO -->
+    <!-- FORMULARIO CREAR TICKET -->
     <div class="card form-card">
         <h3>Crear Ticket</h3>
 
-        <form action="{{ url_for('crear_ticket') }}" method="post">
-            <input type="text" name="rut" placeholder="RUT" required>
+         <form action="{{ url_for('crear_ticket') }}" method="post">
+            {% if rol == 'admin' %}
+         <input type="text" name="rut" placeholder="RUT" required>
+         {% else %}
+         <input type="hidden" name="rut" value="{{ usuario }}">
+         {% endif %}
 
             <select name="tipo" required>
                 <option value="">Tipo de problema</option>
@@ -37,13 +44,38 @@
         </form>
     </div>
 
-    <!-- TABLA -->
+    <!-- LISTA DE TICKETS -->
     <div class="card">
         <h3>Lista de Tickets</h3>
- <div style="margin-bottom: 15px;">
-    <a href="/" class="btn">📋 Todos</a>
-<a href="/?estado=pendiente" class="btn resolver">⏳ Pendientes</a>
-</div>
+
+        <!-- BUSCADOR -->
+        <form method="get" action="{{ url_for('tickets') }}" style="margin-bottom: 15px;">
+            <input
+                type="text"
+                name="buscar"
+                placeholder="Buscar por RUT o descripción"
+                value="{{ buscar or '' }}"
+            >
+            <button type="submit">🔍 Buscar</button>
+
+            {% if buscar %}
+                <a href="{{ url_for('tickets') }}" class="btn eliminar">✖ Limpiar</a>
+            {% endif %}
+        </form>
+
+        <!-- FILTROS -->
+        <div style="margin-bottom: 15px;">
+            <a href="{{ url_for('tickets') }}" class="btn">📋 Todos</a>
+            <a href="{{ url_for('tickets', estado='pendiente') }}" class="btn resolver">⏳ Pendientes</a>
+
+            <a href="{{ url_for('limpiar_resueltos') }}"
+               class="btn eliminar"
+               onclick="return confirm('¿Eliminar TODOS los tickets resueltos?')">
+                🧹 Limpiar resueltos
+            </a>
+        </div>
+
+        <!-- TABLA -->
         <table>
             <thead>
                 <tr>
@@ -76,14 +108,25 @@
                     <td>{{ t[4] }}</td>
 
                     <td>
-                        {% if t[5] == 'Pendiente' %}
-                            <a href="{{ url_for('resolver_ticket', id=t[0]) }}"
-                               class="btn resolver">✔</a>
-                        {% endif %}
+    {% if rol == 'admin' %}
+        {% if t[5] == 'Pendiente' %}
+            <a href="{{ url_for('resolver_ticket', id=t[0]) }}"
+               class="btn resolver">✔</a>
+        {% endif %}
 
-                        <a href="{{ url_for('eliminar_ticket', id=t[0]) }}"
-                           class="btn eliminar"
-                           onclick="return confirm('¿Eliminar este ticket?')">🗑</a>
+        <a href="{{ url_for('eliminar_ticket', id=t[0]) }}"
+           class="btn eliminar"
+           onclick="return confirm('¿Eliminar este ticket?')">🗑</a>
+    {% else %}
+        <span style="opacity:0.5;">—</span>
+    {% endif %}
+</td>
+
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" style="text-align:center;">
+                        No se encontraron tickets
                     </td>
                 </tr>
             {% endfor %}
