@@ -18,19 +18,16 @@
     </div>
 </div>
 
-<div class="container">
+<div class="container {{ rol }}">
 
-    <!-- FORMULARIO CREAR TICKET -->
+    {% if rol == "usuario" %}
+    <!-- FORMULARIO CREAR TICKET (SOLO USUARIO NORMAL) -->
     <div class="card form-card">
         <h3>Crear Ticket</h3>
 
-         <form action="{{ url_for('crear_ticket') }}" method="post">
-            {% if rol == 'admin' %}
-         <input type="text" name="rut" placeholder="RUT" required>
-         {% else %}
-         <input type="hidden" name="rut" value="{{ usuario }}">
-         {% endif %}
-
+        <form action="{{ url_for('crear_ticket') }}" method="post">
+            <!-- RUT NO SE MUESTRA, SE USA EL DE LA SESIÓN -->
+            
             <select name="tipo" required>
                 <option value="">Tipo de problema</option>
                 <option value="Computador">Computador</option>
@@ -38,26 +35,32 @@
                 <option value="Otro">Otro</option>
             </select>
 
-            <textarea name="descripcion" placeholder="Describe el problema..." required></textarea>
+            <textarea
+                name="descripcion"
+                placeholder="Describe el problema..."
+                required
+            ></textarea>
 
             <button type="submit">➕ Crear Ticket</button>
         </form>
     </div>
-
+{% endif %}
     <!-- LISTA DE TICKETS -->
     <div class="card">
         <h3>Lista de Tickets</h3>
 
         <!-- BUSCADOR -->
-        <form method="get" action="{{ url_for('tickets') }}" style="margin-bottom: 15px;">
-            <input
-                type="text"
-                name="buscar"
-                placeholder="Buscar por RUT o descripción"
-                value="{{ buscar or '' }}"
-            >
-            <button type="submit">🔍 Buscar</button>
-
+       {% if rol == "admin" %}
+    <!-- BUSCADOR (SOLO ADMIN) -->
+    <form method="get" action="{{ url_for('tickets') }}" style="margin-bottom: 15px;">
+        <input
+            type="text"
+            name="rut"
+            placeholder="Buscar por RUT"
+        >
+        <button type="submit">🔍 Buscar</button>
+    </form>
+{% endif %}
             {% if buscar %}
                 <a href="{{ url_for('tickets') }}" class="btn eliminar">✖ Limpiar</a>
             {% endif %}
@@ -68,11 +71,13 @@
             <a href="{{ url_for('tickets') }}" class="btn">📋 Todos</a>
             <a href="{{ url_for('tickets', estado='pendiente') }}" class="btn resolver">⏳ Pendientes</a>
 
-            <a href="{{ url_for('limpiar_resueltos') }}"
-               class="btn eliminar"
-               onclick="return confirm('¿Eliminar TODOS los tickets resueltos?')">
-                🧹 Limpiar resueltos
-            </a>
+            {% if rol == "admin" %}
+      <a href="{{ url_for('limpiar_resueltos') }}"
+        class="btn eliminar"
+        onclick="return confirm('¿Eliminar TODOS los tickets resueltos?')">
+        🧹 Limpiar resueltos
+                </a>
+                {% endif %}
         </div>
 
         <!-- TABLA -->

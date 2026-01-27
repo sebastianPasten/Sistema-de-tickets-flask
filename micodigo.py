@@ -171,12 +171,23 @@ def tickets():
     with get_db() as conn:
         cursor = conn.cursor()
 
+        # ADMIN: puede buscar por RUT
         if session["rol"] == "admin":
-            cursor.execute("""
-                SELECT * FROM tickets
-                ORDER BY fecha_creacion DESC
-            """)
+            rut_busqueda = request.args.get("rut")
+
+            if rut_busqueda:
+                cursor.execute("""
+                    SELECT * FROM tickets
+                    WHERE rut = ?
+                    ORDER BY fecha_creacion DESC
+                """, (rut_busqueda,))
+            else:
+                cursor.execute("""
+                    SELECT * FROM tickets
+                    ORDER BY fecha_creacion DESC
+                """)
         else:
+            # USUARIO NORMAL: solo ve sus tickets
             cursor.execute("""
                 SELECT * FROM tickets
                 WHERE rut = ?
@@ -191,7 +202,6 @@ def tickets():
         usuario=session["usuario"],
         rol=session["rol"]
     )
-
 @app.route("/crear", methods=["POST"])
 def crear_ticket():
     if "usuario" not in session:

@@ -36,10 +36,9 @@ body {
 
 /* CONTENEDOR */
 .container {
-    max-width: 1200px;
+    max-width: 1400px;          /* más ancho */
     margin: 40px auto;
     display: grid;
-    grid-template-columns: 1fr 2fr;
     gap: 30px;
     padding: 0 20px;
 }
@@ -225,4 +224,14 @@ tr:hover {
 
 .toggle-password:hover {
     opacity: 1;
+}
+
+/* USUARIO NORMAL */
+.container.usuario {
+    grid-template-columns: 1fr 2fr;
+}
+
+/* ADMIN: tabla casi pantalla completa */
+.container.admin {
+    grid-template-columns: 1fr;
 }
